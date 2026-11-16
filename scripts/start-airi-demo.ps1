@@ -40,7 +40,7 @@ try {
             -RedirectStandardOutput (Join-Path $state 'vision-start.log') `
             -RedirectStandardError (Join-Path $state 'vision-start-error.log') | Out-Null
     }
-    & (Join-Path $PSScriptRoot 'start-airi-relay.ps1')
+    & (Join-Path $PSScriptRoot 'start-airi-relay.ps1') -BuildDirectory (Join-Path $AiriRepo 'apps\stage-web\dist')
 } finally {
     # Only the launcher created by this script is eligible for termination.
     if ($preview -and !$preview.HasExited) { & taskkill.exe /PID $preview.Id /T /F 2>$null | Out-Null }

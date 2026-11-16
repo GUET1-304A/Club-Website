@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
-import { createHmac, randomBytes, scryptSync } from 'node:crypto'
+import { createHash, createHmac, randomBytes, scryptSync } from 'node:crypto'
 import { once } from 'node:events'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer, request } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { createAiriDemoGateway } from '../airi-demo-gateway.mjs'
 
@@ -9,11 +12,15 @@ const hostname = 'airi.304aistudio.cn'
 const origin = `https://${hostname}`
 const headers = { host: hostname, 'x-forwarded-proto': 'https' }
 
-async function fixture(t, extra = {}) {
+async function fixture(t, extra = {}, serveBuild) {
   const seen = []
   const sockets = new Set()
-  const upstream = createServer((req, res) => {
+  const upstream = createServer(async (req, res) => {
     seen.push({ path: req.url, headers: req.headers })
+    if (serveBuild && req.url === '/') {
+      const html = await serveBuild()
+      return res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Length': html.length }).end(html)
+    }
     res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"stage":"ready"}')
   })
   upstream.on('connection', socket => { sockets.add(socket); socket.on('close', () => sockets.delete(socket)) })
@@ -124,4 +131,41 @@ test('voice WebSocket needs the demo session and preserves its local origin', as
   assert.equal(await upgrade('/api/realtime-voice', { cookie }), 101)
   assert.equal(f.seen[0].headers.origin, `http://127.0.0.1:${f.config.upstreamPort}`)
   assert.equal(f.seen[0].headers.cookie, '')
+})
+
+test('version checks wait for a matching completed build and updates serve the new document', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'airi-demo-test-'))
+  t.after(() => rm(directory, { recursive: true, force: true }))
+  await mkdir(join(directory, 'assets'))
+  const writeIndex = async label => {
+    const entry = `assets/index-${label}.js`
+    const html = `<!doctype html><head><title>AIRI</title><script type="module" src="/${entry}"></script></head><body>${label}</body>`
+    await writeFile(join(directory, entry), 'export {}')
+    await writeFile(join(directory, 'index.html'), html)
+    return () => writeFile(join(directory, 'sw.js'), `{url:"./",revision:"${createHash('md5').update(html).digest('hex')}"}`)
+  }
+  await (await writeIndex('old'))()
+
+  const f = await fixture(t, { buildDirectory: directory }, () => readFile(join(directory, 'index.html')))
+  const versionPath = '/api/__demo/version'
+  assert.equal((await f.call(versionPath)).status, 401)
+  assert.equal((await f.call('/__demo/update.js')).status, 401)
+  const headers = { cookie: await f.login() }
+  const before = await f.call(versionPath, { headers })
+  assert.equal(before.headers['cache-control'], 'no-store')
+  const { version: previous } = JSON.parse(before.body)
+  assert.match(previous, /^[a-f0-9]{64}$/)
+  assert.match((await f.call('/', { headers })).body, new RegExp(`data-airi-version="${previous}"`))
+  assert.equal((await f.call('/sw.js', { headers })).body.includes('clients.claim()'), true)
+
+  const finish = await writeIndex('new')
+  assert.equal((await f.call(versionPath, { headers })).status, 503)
+  await finish()
+  const { version: latest } = JSON.parse((await f.call(versionPath, { headers })).body)
+  assert.notEqual(latest, previous)
+  const page = await f.call('/api/__demo/app?from=%2Fsettings', { headers })
+  assert.equal(page.status, 200)
+  assert.match(page.body, new RegExp(`data-airi-version="${latest}"`))
+  assert.match(page.body, /index-new\.js/)
+  assert.ok(f.seen.every(request => request.path === '/'))
 })

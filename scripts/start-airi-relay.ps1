@@ -1,7 +1,8 @@
 param(
     [string]$RelayHost = '39.101.66.98',
     [int]$LocalPort = 4176,
-    [string]$StateDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) '.local\airi-demo')
+    [string]$StateDirectory = (Join-Path (Split-Path -Parent $PSScriptRoot) '.local\airi-demo'),
+    [string]$BuildDirectory
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -20,10 +21,12 @@ $tunnel = $null
 try {
     while ($true) {
         if (!$gateway -or $gateway.HasExited) {
-            $gateway = Start-Process -FilePath $node -ArgumentList @(
+            $gatewayArguments = @(
                 ('"' + (Join-Path $PSScriptRoot 'airi-demo-gateway.mjs') + '"'),
                 ('"' + $config + '"')
-            ) -WorkingDirectory $repo -WindowStyle Hidden -PassThru `
+            )
+            if ($BuildDirectory) { $gatewayArguments += ('"' + $BuildDirectory + '"') }
+            $gateway = Start-Process -FilePath $node -ArgumentList $gatewayArguments -WorkingDirectory $repo -WindowStyle Hidden -PassThru `
                 -RedirectStandardOutput (Join-Path $StateDirectory 'gateway.log') `
                 -RedirectStandardError (Join-Path $StateDirectory 'gateway-error.log')
             Start-Sleep -Seconds 2
