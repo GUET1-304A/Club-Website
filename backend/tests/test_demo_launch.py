@@ -16,10 +16,13 @@ def test_unknown_demo_has_no_redirect(client):
     assert 'Location' not in response.headers
 
 
-@pytest.mark.parametrize('demo', ['investment', 'airi'])
-def test_demo_directory_uses_fixed_https_origin(client, demo):
+@pytest.mark.parametrize(('demo', 'destination'), [
+    ('investment', 'https://investment.304aistudio.cn/'),
+    ('airi', 'https://airi.304aistudio.cn/api/__demo/app'),
+])
+def test_demo_directory_uses_fixed_https_origin(client, demo, destination):
     for path in [f'/projects/{demo}', f'/projects/{demo}/']:
         response = client.get(path + '?url=https://example.com')
         assert response.status_code == 302
-        assert response.headers['Location'] == f'https://{demo}.304aistudio.cn/'
+        assert response.headers['Location'] == destination
         assert response.headers['Cache-Control'] == 'no-store'

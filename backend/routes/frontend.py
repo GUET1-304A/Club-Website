@@ -22,7 +22,9 @@ frontend_bp = Blueprint('frontend', __name__)
 @frontend_bp.get('/projects/airi')
 @frontend_bp.get('/projects/airi/')
 def airi_entry():
-    response = redirect('https://airi.304aistudio.cn/', code=302)
+    # Older AIRI service workers exclude /api/ from offline navigation. Enter
+    # through that path so returning visitors get the current stage and updater.
+    response = redirect('https://airi.304aistudio.cn/api/__demo/app', code=302)
     response.headers['Cache-Control'] = 'no-store'
     response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     response.headers['Referrer-Policy'] = 'no-referrer'
