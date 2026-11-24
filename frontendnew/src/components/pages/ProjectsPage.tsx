@@ -12,6 +12,7 @@ import ContentFilters from '../ui/ContentFilters'
 import ProjectCover from '../ui/ProjectCover'
 import InvestmentDemo from '../ui/InvestmentDemo'
 import AiriDemo from '../ui/AiriDemo'
+import ExpertLibraryDemo from '../ui/ExpertLibraryDemo'
 
 const categories = [
   { key: 'all', label: '全部' },
@@ -39,6 +40,7 @@ export default function ProjectsPage() {
 
       <InvestmentDemo />
       <AiriDemo />
+      <ExpertLibraryDemo />
 
       <ContentFilters label="项目分类" options={categories} active={activeCat} onChange={setActiveCat}>
         <SearchModal

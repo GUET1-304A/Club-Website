@@ -25,3 +25,12 @@ def airi_launch():
     response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     response.headers['Referrer-Policy'] = 'no-referrer'
     return response
+
+
+@demos_bp.get('/demos/expert-library/launch')
+def expert_library_launch():
+    response = redirect('/projects/expert-library/', code=302)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    return response

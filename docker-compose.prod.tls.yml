@@ -11,3 +11,4 @@ services:
       - ./deploy/certs:/etc/nginx/certs:ro
       - ./investment-relay:/run/investment:ro
       - ./airi-relay:/run/airi:ro
+      - ./expert-library-relay:/run/expert-library:ro

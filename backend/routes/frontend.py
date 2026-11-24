@@ -31,6 +31,16 @@ def airi_entry():
     return response
 
 
+@frontend_bp.get('/projects/expert-library')
+@frontend_bp.get('/projects/expert-library/')
+def expert_library_entry():
+    response = redirect('https://experts.304aistudio.cn/', code=302)
+    response.headers['Cache-Control'] = 'no-store'
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    response.headers['Referrer-Policy'] = 'no-referrer'
+    return response
+
+
 @frontend_bp.get('/projects/investment')
 @frontend_bp.get('/projects/investment/')
 def investment_entry():
