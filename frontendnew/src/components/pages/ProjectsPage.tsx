@@ -13,6 +13,7 @@ import ProjectCover from '../ui/ProjectCover'
 import InvestmentDemo from '../ui/InvestmentDemo'
 import AiriDemo from '../ui/AiriDemo'
 import ExpertLibraryDemo from '../ui/ExpertLibraryDemo'
+import TechTreeDemo from '../ui/TechTreeDemo'
 
 const categories = [
   { key: 'all', label: '全部' },
@@ -28,6 +29,7 @@ export default function ProjectsPage() {
   const [activeCat, setActiveCat] = useState('all')
 
   const filtered = projects.filter((p) => {
+    if (p.slug === 'lingxing-tech-tree') return false
     if (activeCat !== 'all' && p.category !== activeCat) return false
     return true
   })
@@ -41,6 +43,7 @@ export default function ProjectsPage() {
       <InvestmentDemo />
       <AiriDemo />
       <ExpertLibraryDemo />
+      <TechTreeDemo />
 
       <ContentFilters label="项目分类" options={categories} active={activeCat} onChange={setActiveCat}>
         <SearchModal
