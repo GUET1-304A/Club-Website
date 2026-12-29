@@ -14,6 +14,7 @@ import InvestmentDemo from '../ui/InvestmentDemo'
 import AiriDemo from '../ui/AiriDemo'
 import ExpertLibraryDemo from '../ui/ExpertLibraryDemo'
 import TechTreeDemo from '../ui/TechTreeDemo'
+import CaneDemo from '../ui/CaneDemo'
 
 const categories = [
   { key: 'all', label: '全部' },
@@ -44,6 +45,7 @@ export default function ProjectsPage() {
       <AiriDemo />
       <ExpertLibraryDemo />
       <TechTreeDemo />
+      <CaneDemo />
 
       <ContentFilters label="项目分类" options={categories} active={activeCat} onChange={setActiveCat}>
         <SearchModal
